@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MediVault Demo</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font: 15px Arial;
+      background: #f3f7fc;
+      color: #1e293b
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh
+    }
+
+    .side {
+      width: 225px;
+      background: #173653;
+      color: white;
+      padding: 22px 14px
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      padding: 8px 10px 28px
+    }
+
+    .side button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 13px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #e5f0ff;
+      margin: 4px 0;
+      cursor: pointer
+    }
+
+    .side button.active,
+    .side button:hover {
+      background: #315573
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0
+    }
+
+    .top {
+      background: white;
+      padding: 22px 28px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between
+    }
+
+    .content {
+      padding: 28px;
+      max-width: 1400px;
+      margin: auto
+    }
+
+    h1 {
+      margin: 0 0 8px
+    }
+
+    p {
+      color: #64748b
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 22px
+    }
+
+    .btn {
+      background: #2563eb;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 14px;
+      cursor: pointer
+    }
+
+    .btn.light {
+      background: white;
+      color: #334155;
+      border: 1px solid #dbe3ec
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 20px 0
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 30px;
+      margin-top: 12px
+    }
+
+    .muted {
+      color: #64748b;
+      font-size: 13px
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 9px;
+      border-bottom: 1px solid #e8edf3;
+      white-space: nowrap
+    }
+
+    th {
+      color: #64748b;
+      background: #f8fafc
+    }
+
+    .table {
+      overflow: auto
+    }
+
+    .pill {
+      background: #dcfce7;
+      color: #166534;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px
+    }
+
+    .pending {
+      background: #fef3c7;
+      color: #92400e
+    }
+
+    .notice {
+      background: #fff7db;
+      padding: 13px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: #795b0d
+    }
+
+    .quick {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .quick button {
+      text-align: left;
+      padding: 15px;
+      border: 1px solid #e2e8f0;
+      background: white;
+      border-radius: 9px;
+      cursor: pointer
+    }
+
+    .quick small {
+      display: block;
+      color: #64748b;
+      margin-top: 6px
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0007;
+      align-items: center;
+      justify-content: center;
+      padding: 20px
+    }
+
+    .modal.show {
+      display: flex
+    }
+
+    .box {
+      background: white;
+      border-radius: 14px;
+      padding: 22px;
+      width: min(520px, 100%);
+      max-height: 90vh;
+      overflow: auto
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: #64748b
+    }
+
+    .field input,
+    .field select {
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px
+    }
+
+    .field.full {
+      grid-column: 1/-1
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px
+    }
+
+    .foot {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 11px;
+      padding: 20px
+    }
+
+    @media(max-width:850px) {
+      .side {
+        width: 180px
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .columns {
+        grid-template-columns: 1fr
+      }
+
+      .content {
+        padding: 18px
+      }
+    }
+
+    @media(max-width:600px) {
+      .app {
+        display: block
+      }
+
+      .side {
+        width: 100%;
+        padding: 10px
+      }
+
+      .logo {
+        padding: 5px
+      }
+
+      .side nav {
+        display: flex;
+        overflow: auto
+      }
+
+      .side button {
+        white-space: nowrap;
+        width: auto;
+        padding: 9px
+      }
+
+      .stats {
+        gap: 8px
+      }
+
+      .stat strong {
+        font-size: 24px
+      }
+
+      .content {
+        padding: 14px
+      }
+
+      .row {
+        align-items: flex-start;
+        flex-direction: column
+      }
+
+      .fields {
+        grid-template-columns: 1fr
+      }
+
+      .field.full {
+        grid-column: auto
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="loginBox" style="display:none;max-width:400px;margin:80px auto;padding:25px;background:white;border-radius:12px">
+  <h2>MediVault Login</h2>
+  <input id="loginEmail" type="email" placeholder="Email" style="width:100%;padding:12px;margin:8px 0">
+  <input id="loginPassword" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0">
+  <button id="loginButton" style="padding:12px;width:100%;background:#2563eb;color:white;border:0">Sign in</button>
+  <p id="loginMessage"></p>
+</div>
+  <div class="app">
+    <button class="btn" onclick="signOut()">Sign Out</button>
+    <aside class="side">
+      <div class="logo">✚ MediVault</div>
+      <nav id="nav"><button class="active" data-page="dashboard">▦ Dashboard</button><button data-page="patients">♙
+          Patients</button><button data-page="records">▤ Medical Records</button><button data-page="appointments">▣
+          Appointments</button><button data-page="claims">◇ Insurance & Claims</button><button data-page="admin">⚙
+          Administration</button></nav>
+      <p style="color:#bdd0e2;font-size:12px;padding:12px">Secure digital health workspace<br>Demo mode · Fictional data
+      </p>
+    </aside>
+    <main class="main">
+      <header class="top"><b id="crumb">Dashboard</b><span>Demo Administrator</span></header>
+      <section class="content" id="content"></section>
+      <div class="foot">MediVault demo · fictional sample data only · not for real patient information</div>
+    </main>
+  </div>
+  <div class="modal" id="modal">
+    <div class="box">
+      <h2 id="mtitle">Add item</h2>
+      <form id="form">
+        <div class="fields" id="fields"></div>
+        <div class="actions"><button type="button" class="btn light" id="cancel">Cancel</button><button
+            class="btn">Save</button></div>
+      </form>
+    </div>
+  </div>
+  <script>
+    const initial = {patients: [{name: "Rahul Demo", id: "MV-1001", age: 34, gender: "Male", contact: "rahul.demo@example.com", condition: "Hypertension", doctor: "Dr. Ananya Rao"}, {name: "Karan Fictional", id: "MV-1002", age: 42, gender: "Male", contact: "karan.demo@example.com", condition: "Knee rehabilitation", doctor: "Dr. Vikram Shah"}, {name: "Meera Sample", id: "MV-1003", age: 28, gender: "Female", contact: "meera.sample@example.com", condition: "Migraine", doctor: "Dr. Ananya Rao"}], records: [{patient: "Rahul Demo", type: "Diagnosis", detail: "Hypertension follow-up", doctor: "Dr. Ananya Rao", date: "2026-10-14"}, {patient: "Karan Fictional", type: "Prescription", detail: "Physiotherapy plan", doctor: "Dr. Vikram Shah", date: "2026-10-13"}], appointments: [{patient: "Rahul Demo", doctor: "Dr. Ananya Rao", department: "Cardiology", date: "2026-10-17", time: "10:30", reason: "BP follow-up", status: "Confirmed"}, {patient: "Karan Fictional", doctor: "Dr. Vikram Shah", department: "Orthopedics", date: "2026-10-18", time: "12:00", reason: "Physio review", status: "Pending"}], claims: [{patient: "Rahul Demo", provider: "HealthSecure Demo", amount: "₹8,500", date: "2026-10-12", status: "Approved"}, {patient: "Karan Fictional", provider: "CarePlus Demo", amount: "₹12,000", date: "2026-10-14", status: "Under review"}]};
+    let data; try {data = JSON.parse(localStorage.getItem("mv-demo")) || initial} catch (e) {data = initial} let page = "dashboard";
+    const save = () => localStorage.setItem("mv-demo", JSON.stringify(data)), esc = x => String(x ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+    const pill = s => `<span class="pill ${/pending|review/i.test(s) ? "pending" : ""}">${esc(s)}</span>`;
+    const names = {dashboard: "Dashboard", patients: "Patients", records: "Medical Records & Prescriptions", appointments: "Appointments", claims: "Insurance & Claims", admin: "Administration"};
+    function table(headers, rows) {return `<div class="table"><table><thead><tr>${headers.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.join("") : `<tr><td colspan="${headers.length}">No records yet.</td></tr>`}</tbody></table></div>`}
+    function setPage(p) {page = p; document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.page === p)); document.querySelector("#crumb").textContent = names[p]; render()}
+    document.querySelector("#nav").onclick = e => {let b = e.target.closest("button[data-page]"); if (b) setPage(b.dataset.page)};
+    function render() {
+      let c = document.querySelector("#content"), rows;
+      if (page === "dashboard") c.innerHTML = `<div class="row"><div><h1>Welcome back, Administrator 👋</h1><p>Overview of your digital healthcare workspace.</p></div><button class="btn" onclick="add('patients')">＋ Add patient</button></div><div class="notice">Prototype only: all people and records are fictional. New entries are stored in this browser only. Do not enter real patient data.</div><div class="stats">${[["Patients", data.patients.length, "♙"], ["Medical records", data.records.length, "▤"], ["Appointments", data.appointments.length, "▣"], ["Insurance claims", data.claims.length, "◇"]].map(x => `<div class="card stat"><span class="muted">${x[0]}　${x[2]}</span><strong>${x[1]}</strong><span class="muted">Demo entries</span></div>`).join("")}</div><div class="columns"><div class="card"><h3>Upcoming appointments</h3>${table(["Patient", "Doctor", "Date", "Status"], data.appointments.map(a => `<tr><td>${esc(a.patient)}</td><td>${esc(a.doctor)}</td><td>${esc(a.date)}</td><td>${pill(a.status)}</td></tr>`))}</div><div class="card"><h3>Quick actions</h3><div class="quick"><button onclick="add('patients')">＋ Add patient<small>Create a profile</small></button><button onclick="add('records')">▤ Add record<small>Diagnosis or prescription</small></button><button onclick="add('appointments')">▣ Schedule visit<small>Book an appointment</small></button><button onclick="add('claims')">◇ Create claim<small>Track insurance</small></button></div></div></div>`;
+      if (page === "patients") {rows = data.patients.map(p => `<tr><td>${esc(p.id)}</td><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.contact)}</span></td><td>${esc(p.age)}</td><td>${esc(p.gender)}</td><td>${esc(p.condition)}</td><td>${esc(p.doctor)}</td></tr>`); c.innerHTML = `<div class="row"><div><h1>Patients</h1><p>Manage basic patient profiles.</p></div><button class="btn" onclick="add('patients')">＋ Add patient</button></div><div class="card">${table(["ID", "Patient", "Age", "Gender", "Condition", "Doctor"], rows)}</div>`}
+      if (page === "records") {rows = data.records.map(r => `<tr><td>${esc(r.patient)}</td><td>${esc(r.type)}</td><td>${esc(r.detail)}</td><td>${esc(r.doctor)}</td><td>${esc(r.date)}</td></tr>`); c.innerHTML = `<div class="row"><div><h1>Medical Records & Prescriptions</h1><p>Review diagnoses, prescriptions and clinical notes.</p></div><button class="btn" onclick="add('records')">＋ Add record</button></div><div class="card">${table(["Patient", "Type", "Details", "Doctor", "Date"], rows)}</div>`}
+      if (page === "appointments") {rows = data.appointments.map(a => `<tr><td>${esc(a.patient)}</td><td>${esc(a.doctor)}</td><td>${esc(a.department)}</td><td>${esc(a.date)}</td><td>${esc(a.time)}</td><td>${esc(a.reason)}</td><td>${pill(a.status)}</td></tr>`); c.innerHTML = `<div class="row"><div><h1>Appointments</h1><p>Schedule and track visits.</p></div><button class="btn" onclick="add('appointments')">＋ New appointment</button></div><div class="card">${table(["Patient", "Doctor", "Department", "Date", "Time", "Reason", "Status"], rows)}</div>`}
+      if (page === "claims") {rows = data.claims.map(a => `<tr><td>${esc(a.patient)}</td><td>${esc(a.provider)}</td><td>${esc(a.amount)}</td><td>${esc(a.date)}</td><td>${pill(a.status)}</td></tr>`); c.innerHTML = `<div class="row"><div><h1>Insurance & Claims</h1><p>Track providers, amounts and claim status.</p></div><button class="btn" onclick="add('claims')">＋ New claim</button></div><div class="card">${table(["Patient", "Provider", "Amount", "Submitted", "Status"], rows)}</div>`}
+      if (page === "admin") c.innerHTML = `<div class="row"><div><h1>Administration</h1><p>Project overview and demo controls.</p></div></div><div class="notice">This is a demonstration prototype, not a production healthcare system. It does not provide real login, server-side access control, encryption or hospital/insurance integrations.</div><div class="columns"><div class="card"><h3>👥 Role overview</h3><p>Administrator: manages demo sections</p><p>Doctor: clinical workflow concept</p><p>Patient: personal records concept</p><p>${pill("Demo only")} Role permissions need backend implementation.</p></div><div class="card"><h3>🗄️ Data overview</h3><p>Patients: ${data.patients.length}</p><p>Records: ${data.records.length}</p><p>Appointments: ${data.appointments.length}</p><p>Claims: ${data.claims.length}</p><button class="btn light" onclick="resetData()">Reset demo data</button> <button class="btn light" onclick="exportData()">Export JSON</button></div></div>`;
+    }
+    const schema = {patients: [["name", "Full name", "text"], ["age", "Age", "number"], ["gender", "Gender", "select", "Female|Male|Other"], ["contact", "Demo email", "email"], ["condition", "Primary condition", "text"], ["doctor", "Assigned doctor", "select", "Dr. Ananya Rao|Dr. Vikram Shah|Dr. Neha Iyer"]], records: [["patient", "Patient", "patient"], ["type", "Record type", "select", "Diagnosis|Prescription|Lab result|Clinical note"], ["detail", "Details", "text"], ["doctor", "Doctor", "select", "Dr. Ananya Rao|Dr. Vikram Shah|Dr. Neha Iyer"], ["date", "Date", "date"]], appointments: [["patient", "Patient", "patient"], ["doctor", "Doctor", "select", "Dr. Ananya Rao|Dr. Vikram Shah|Dr. Neha Iyer"], ["department", "Department", "select", "Cardiology|Orthopedics|Neurology|General Medicine"], ["date", "Date", "date"], ["time", "Time", "time"], ["reason", "Reason", "text"], ["status", "Status", "select", "Confirmed|Pending|Completed|Cancelled"]], claims: [["patient", "Patient", "patient"], ["provider", "Insurance provider", "text"], ["amount", "Claim amount (₹)", "text"], ["date", "Submission date", "date"], ["status", "Status", "select", "Pending|Under review|Approved|Rejected"]]};
+     function add(type) {
+  document.querySelector("#mtitle").textContent = ({
+    patients: "Add patient",
+    records: "Add medical record",
+    appointments: "Schedule appointment",
+    claims: "Create insurance claim"
+  })[type];
+
+  document.querySelector("#fields").innerHTML =
+    schema[type].map(([n, l, k, opts]) => {
+      let el = k === "select"
+        ? `<select name="${n}" required>${opts.split("|").map(x => `<option>${x}</option>`).join("")}</select>`
+        : k === "patient"
+        ? `<select name="${n}" required>${data.patients.map(p => `<option>${esc(p.name)}</option>`).join("")}</select>`
+        : `<input name="${n}" type="${k}" required>`;
+
+      return `<label class="field ${["detail", "reason", "contact"].includes(n) ? "full" : ""}">${l}${el}</label>`;
+    }).join("");
+
+  document.querySelector("#form").dataset.type = type;
+  document.querySelector("#modal").classList.add("show");
+}
+    document.querySelector("#cancel").onclick = () => document.querySelector("#modal").classList.remove("show");
+    document.querySelector("#form").onsubmit = async e => {
+  e.preventDefault();
+
+  const type = e.target.dataset.type;
+  const v = Object.fromEntries(new FormData(e.target));
+
+  if (type === "patients") {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const user = sessionData.session?.user;
+
+    if (!user) {
+      alert("Please sign in first.");
+      return;
+    }
+
+    const { error } = await supabaseClient.from("patients").insert({
+      patient_code: "MV-" + Date.now(),
+      full_name: v.name,
+      age: Number(v.age),
+      gender: v.gender,
+      owner_id: user.id
+    });
+
+    if (error) {
+      alert("Could not save patient: " + error.message);
+      return;
+    }
+
+    alert("Patient saved to Supabase!");
+    await loadPatients();
+    } else if (type === "records") {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const user = sessionData.session?.user;
+
+    if (!user) {
+      alert("Please sign in first.");
+      return;
+    }
+
+    const patient = data.patients.find(p => p.name === v.patient);
+
+    if (!patient) {
+      alert("Please select a valid patient.");
+      return;
+    }
+
+    const { error } = await supabaseClient.from("medical_records").insert({
+      patient_id: patient.id,
+      diagnosis: v.detail,
+      symptoms: "",
+      doctor_name: v.doctor,
+      record_date: v.date,
+      notes: "Type: " + v.type + " | Details: " + v.detail,
+      owner_id: user.id
+    });
+
+    if (error) {
+      alert("Could not save medical record: " + error.message);
+      return;
+    }
+
+    alert("Medical record saved to Supabase!");
+    await loadMedicalRecords();
+      } else if (type === "appointments") {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const user = sessionData.session?.user;
+
+    if (!user) {
+      alert("Please sign in first.");
+      return;
+    }
+
+    const patient = data.patients.find(p => p.name === v.patient);
+
+    if (!patient) {
+      alert("Please select a valid patient.");
+      return;
+    }
+
+    const { error } = await supabaseClient.from("appointments").insert({
+      patient_id: patient.id,
+      doctor_name: v.doctor,
+      appointment_date: v.date,
+      appointment_time: v.time,
+      status: v.status,
+      owner_id: user.id
+    });
+
+    if (error) {
+      alert("Could not save appointment: " + error.message);
+      return;
+    }
+
+    alert("Appointment saved to Supabase!");
+    await loadAppointments();
+      } else if (type === "claims") {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const user = sessionData.session?.user;
+
+    if (!user) {
+      alert("Please sign in first.");
+      return;
+    }
+
+    const patient = data.patients.find(p => p.name === v.patient);
+
+    if (!patient) {
+      alert("Please select a valid patient.");
+      return;
+    }
+
+    const { error } = await supabaseClient.from("insurance_claims").insert({
+      patient_id: patient.id,
+      provider: v.provider,
+      claim_amount: Number(v.amount),
+      purpose: "Insurance claim",
+      status: v.status,
+      owner_id: user.id
+    });
+
+    if (error) {
+      alert("Could not save claim: " + error.message);
+      return;
+    }
+
+    alert("Claim saved to Supabase!");
+    await loadClaims();
+  } else {
+    data[type].push(v);
+    save();
+  }
+
+  document.querySelector("#modal").classList.remove("show");
+  render();
+};
+    function resetData() {if (confirm("Reset to original fictional sample data?")) {data = JSON.parse(JSON.stringify(initial)); save(); render()} }
+    function exportData() {let a = document.createElement("a"), u = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"})); a.href = u; a.download = "medivault-demo-data.json"; a.click(); URL.revokeObjectURL(u)}
+    render();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+
+  <script>
+    const SUPABASE_URL = "https://mnuwfmznebndmcfzuyhn.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_2-yZlPFHcNzx5T_8vKSJrw_8YT5yfEk";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+    async function loadPatients() {
+  const { data: patients, error } = await supabaseClient
+    .from("patients")
+    .select("*");
+
+  if (error) {
+    alert("Could not load patients: " + error.message);
+    return;
+  }
+
+  data.patients = patients.map(p => ({
+    id: p.id,
+    name: p.full_name,
+    age: p.age,
+    gender: p.gender,
+    condition: "",
+    doctor: "",
+    contact: ""
+  }));
+
+  await loadMedicalRecords();
+  await loadAppointments();
+  await loadClaims();
+}
+async function loadMedicalRecords() {
+  const { data: records, error } = await supabaseClient
+    .from("medical_records")
+    .select("*");
+
+  if (error) {
+    alert("Could not load medical records: " + error.message);
+    return;
+  }
+
+  data.records = [];
+  data.records = records.map(r => ({
+    id: r.id,
+    patient: data.patients.find(p => p.id === r.patient_id)?.name || "Unknown",
+    detail: r.diagnosis,
+    doctor: r.doctor_name,
+    date: r.record_date,
+    type: "Medical Record"
+  }));
+
+  render();
+}
+async function loadAppointments() {
+  const { data: appointments, error } = await supabaseClient
+    .from("appointments")
+    .select("*");
+
+  if (error) {
+    alert("Could not load appointments: " + error.message);
+    return;
+  }
+
+  data.appointments = appointments.map(a => ({
+    id: a.id,
+    patient: data.patients.find(p => p.id === a.patient_id)?.name || "Unknown",
+    doctor: a.doctor_name,
+    date: a.appointment_date,
+    time: a.appointment_time,
+    status: a.status,
+    department: "",
+    reason: ""
+  }));
+
+  render();
+}
+async function loadClaims() {
+  const { data: claims, error } = await supabaseClient
+    .from("insurance_claims")
+    .select("*");
+
+  if (error) {
+    alert("Could not load claims: " + error.message);
+    return;
+  }
+
+  data.claims = claims.map(c => ({
+    id: c.id,
+    patient: data.patients.find(p => p.id === c.patient_id)?.name || "Unknown",
+    provider: c.provider,
+    amount: "₹" + Number(c.claim_amount).toLocaleString("en-IN"),
+    date: c.created_at ? c.created_at.slice(0, 10) : "",
+    status: c.status
+  }));
+
+  render();
+}
+    supabaseClient.auth.getSession().then(({ data, error }) => {
+  const loginBox = document.getElementById("loginBox");
+  const app = document.querySelector(".app");
+
+  if (error) {
+    loginBox.style.display = "block";
+    app.style.display = "none";
+    document.getElementById("loginMessage").textContent = error.message;
+  } else if (data.session) {
+    loginBox.style.display = "none";
+    app.style.display = "flex";
+    loadPatients();
+  } else {
+    loginBox.style.display = "block";
+    app.style.display = "none";
+  }
+});
+    document.getElementById("loginButton").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  message.textContent = "Signing in...";
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+  } else {
+    document.getElementById("loginBox").style.display = "none";
+    document.querySelector(".app").style.display = "flex";
+  }
+});
+async function signOut() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Sign out failed: " + error.message);
+    return;
+  }
+
+  document.querySelector(".app").style.display = "none";
+  document.getElementById("loginBox").style.display = "block";
+}
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  const loginBox = document.getElementById("loginBox");
+  const app = document.querySelector(".app");
+
+  if (session) {
+    loginBox.style.display = "none";
+    app.style.display = "flex";
+  } else {
+    loginBox.style.display = "block";
+    app.style.display = "none";
+  }
+});
+  </script>
+
+</body>
+
+</html>
